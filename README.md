@@ -12,6 +12,8 @@ A contradiction lives in the *relationship between two passages*. A retrieval pi
 
 Savant reads up to 4M tokens in one request, so Crosscheck hands it every document at once and asks it to compare the corpus globally. That is the core of the tool: the audit is one long-context completion, not a loop over snippets.
 
+Scale demo: ten SEC 10-K filings were audited in a single request of **1,437,287 prompt tokens** - more than the entire context window of any other frontier model - and the audit still returned precise cross-filing inconsistencies (see below).
+
 ## Features
 
 - **One-request audit** over a whole folder (PDF, Word, Markdown, text, CSV, TSV, JSON, XML).
@@ -120,9 +122,26 @@ Results (`eval/results.md`):
 
 Caveats: one run, effort `low`, small corpus (~9k tokens). Recall was measured on first-pass findings (no verification pass) so it is not inflated by the reviewer stage.
 
-## Demo corpus
+## Demo corpora
 
-`examples/corpus-regulatory/` contains four public documents (4.7 MiB of PDFs, about 186k tokens once text is extracted) that impose overlapping obligations:
+**Scale demo - `examples/corpus-sec/`** (10 documents, ~1.57M estimated tokens). Ten 10-K annual reports from JPMorgan Chase, Microsoft, Pfizer and Walmart, fetched from SEC EDGAR by `scripts/build-sec-corpus.mjs` and converted to text. Real run:
+
+```
+Corpus: 10 document(s), 6.0 MiB (~1,574,884 est. tokens)
+Auditing with subq-savant-1.4 (effort: low)...
+Done in 420.4s.
+API: 1,437,287 prompt tokens, 26,915 completion tokens (24,645 reasoning)
+Verification pass rejected 2 finding(s).
+Findings: 0 critical, 1 high, 2 medium, 0 low
+  [high] F-001 - Pfizer's Eliquis U.S. patent-expiry row conflicts with its own footnote and prior filing (95%)
+  [medium] F-002 - Seagen's 2023 stub-period revenue is $120 million in one Pfizer 10-K and $132 million in the next (85%)
+  [medium] F-005 - Walmart's equity statement 'Consolidated net income' line does not equal consolidated net income (80%)
+Report: examples/sec-report.html
+```
+
+SEC filings are US government records and are public.
+
+**Regulatory demo - `examples/corpus-regulatory/`** contains four public documents (4.7 MiB of PDFs, about 186k tokens once text is extracted) that impose overlapping obligations:
 
 - [GDPR, Regulation (EU) 2016/679](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
 - [NIST AI Risk Management Framework 1.0](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf)

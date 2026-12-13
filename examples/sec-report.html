@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crosscheck report · SEC filings corpus (1.5M tokens)</title>
+<style>
+:root{--bg:#0b0e14;--panel:#11151f;--panel2:#161b28;--line:#232a3b;--text:#e6e9f2;--muted:#8b93a7;--accent:#7c5cff;--critical:#ff5c6c;--high:#ff9f43;--medium:#f7d154;--low:#57d9a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:48px 28px 80px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.brand .mark{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--accent),#3dd6d0);display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px}
+h1{font-size:34px;line-height:1.15;margin:18px 0 10px;letter-spacing:-.02em}
+.lede{color:var(--muted);max-width:760px;margin:0 0 28px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 36px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:6px 10px;border-radius:999px;font-size:12.5px}
+.chip b{color:var(--text);font-weight:600}
+section{margin-top:44px}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 16px;font-weight:700}
+.summary{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:22px 24px;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat .n{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.stat .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.stat.critical .n{color:var(--critical)}.stat.high .n{color:var(--high)}.stat.medium .n{color:var(--medium)}.stat.low .n{color:var(--low)}
+.finding{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:14px;padding:22px 24px;margin-bottom:18px}
+.finding.sev-critical{border-left-color:var(--critical)}
+.finding.sev-high{border-left-color:var(--high)}
+.finding.sev-medium{border-left-color:var(--medium)}
+.finding.sev-low{border-left-color:var(--low)}
+.fhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.badge{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:#2a1620;color:var(--critical)}
+.sev-high .badge{background:#2c2114;color:var(--high)}
+.sev-medium .badge{background:#2c2814;color:var(--medium)}
+.sev-low .badge{background:#142a22;color:var(--low)}
+.kind{color:var(--muted);font-size:12.5px}
+.conf{margin-left:auto;color:var(--muted);font-size:12.5px}
+.finding h3{margin:2px 0 10px;font-size:19px;letter-spacing:-.01em}
+.finding p{margin:0 0 12px}
+.evidence{display:grid;gap:10px;margin:16px 0}
+blockquote{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+blockquote .doc{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+blockquote .loc{color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
+.vbadge{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-left:8px}
+.v-verified,.v-relaxed{background:#142a22;color:#57d9a3}
+.v-partial{background:#2c2814;color:#f7d154}
+.v-unverified{background:#2a1620;color:#ff5c6c}
+.chk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-left:8px}
+.chk-confirmed{background:#142a22;color:#57d9a3}
+.chk-uncertain{background:#2c2814;color:#f7d154}
+blockquote .q{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;color:#cdd3e2;white-space:pre-wrap}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.split h4{margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.split p{margin:0;color:#c4cad8;font-size:14px}
+.docs{display:grid;gap:8px}
+.docrow{display:flex;gap:12px;align-items:baseline;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.docrow .name{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
+.docrow .role{color:var(--muted);font-size:13px}
+.docrow .size{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+footer{margin-top:56px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:720px){.split{grid-template-columns:1fr}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span class="mark">X</span> Crosscheck</div>
+  <h1>Cross-document audit report</h1>
+  <p class="lede">Every document below was read together, in one request, by SubQ Savant. The findings are contradictions and inconsistencies that only make sense when the whole corpus is compared at once.</p>
+
+  <div class="meta">
+    <span class="chip"><b>SEC filings corpus (1.5M tokens)</b></span>
+    <span class="chip">10 documents</span>
+    <span class="chip">6.0 MiB · ~1,437,287 prompt tokens</span>
+    <span class="chip">model <b>subq-savant-1.4</b></span>
+    <span class="chip">effort <b>low</b></span>
+    <span class="chip">second-pass verified</span>
+    <span class="chip"><b>2</b> rejected by verification</span>
+    <span class="chip">24,645 reasoning tokens</span>
+    <span class="chip">2026-12-13</span>
+  </div>
+
+  <section>
+    <h2>Summary</h2>
+    <div class="summary">The corpus is ten 10-K filings from JPMorgan Chase, Microsoft, Pfizer and Walmart. Most cross-year figures agree or are explicitly recast, but there are several real inconsistencies in product-level metrics, patent disclosures and one primary-statement reconciliation. The most serious is Pfizer&#39;s Eliquis U.S. patent-expiry row, which conflicts with its own footnote and the prior filing.</div>
+    <div class="stats">
+      <div class="stat critical"><div class="n">0</div><div class="l">Critical</div></div>
+      <div class="stat high"><div class="n">1</div><div class="l">High</div></div>
+      <div class="stat medium"><div class="n">2</div><div class="l">Medium</div></div>
+      <div class="stat low"><div class="n">0</div><div class="l">Low</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Findings</h2>
+    
+    <article class="finding sev-high">
+      <div class="fhead">
+        <span class="badge">high</span>
+        <span class="kind">Numeric mismatch</span>
+        <span class="conf">F-001 · confidence 95%</span>
+        <span class="chk chk-confirmed">confirmed</span>
+      </div>
+      <h3>Pfizer&#39;s Eliquis U.S. patent-expiry row conflicts with its own footnote and prior filing</h3>
+      <p>The 2025 Form 10-K row gives 2027 for the U.S. basic product patent, but the same filing&#39;s footnote says the composition-of-matter patent expires in November 2026, and the prior 10-K&#39;s row says 2026. This is a direct patent-expiry conflict, not a rounding difference.</p>
+      <div class="evidence">
+        <blockquote>
+          <div class="doc">PFE-10-K-2026.txt <span class="loc">· Item 1. Business, Patents and Other Intellectual Property Rights, patent table, Eliquis row</span><span class="vbadge v-verified">verified</span></div>
+          <p class="q">Eliquis 
+ 2027 (5) 
+ 2026 (6) 
+ 2026</p>
+        </blockquote>
+<blockquote>
+          <div class="doc">PFE-10-K-2026.txt <span class="loc">· same patent table, footnote (5)</span><span class="vbadge v-verified">verified</span></div>
+          <p class="q">Both the composition of matter patent expiring in November 2026 and the formulation patent expiring in 2031 may be subject to future challenges.</p>
+        </blockquote>
+<blockquote>
+          <div class="doc">PFE-10-K-2025.txt <span class="loc">· Item 1. Business, Patents and Other Intellectual Property Rights, patent table, Eliquis row</span><span class="vbadge v-verified">verified</span></div>
+          <p class="q">Eliquis 
+ 2026 (4) 
+ 2026 (5) 
+ 2026</p>
+        </blockquote>
+      </div>
+      <div class="split">
+        <div><h4>Impact</h4><p>A one-year overstatement of U.S. exclusivity for a major product would mislead investors about near-term generic risk.</p></div>
+        <div><h4>Recommendation</h4><p>Correct the Eliquis U.S. patent row to the supported expiry or explain any regulatory exclusivity that would justify 2027.</p></div>
+      </div>
+    </article>
+
+    <article class="finding sev-medium">
+      <div class="fhead">
+        <span class="badge">medium</span>
+        <span class="kind">Numeric mismatch</span>
+        <span class="conf">F-002 · confidence 85%</span>
+        <span class="chk chk-confirmed">confirmed</span>
+      </div>
+      <h3>Seagen&#39;s 2023 stub-period revenue is $120 million in one Pfizer 10-K and $132 million in the next</h3>
+      <p>Both filings describe Seagen operations included from the December 14, 2023 acquisition through year-end 2023, but report different revenue amounts: $120 million versus $132 million. The later filing does not explain a revenue restatement.</p>
+      <div class="evidence">
+        <blockquote>
+          <div class="doc">PFE-10-K-2024.txt <span class="loc">· Note 2A Acquisitions, Seagen actual impact table</span><span class="vbadge v-verified">verified</span></div>
+          <p class="q">Revenues $ 120</p>
+        </blockquote>
+<blockquote>
+          <div class="doc">PFE-10-K-2025.txt <span class="loc">· Note 2A Acquisitions, Seagen actual impact table</span><span class="vbadge v-verified">verified</span></div>
+          <p class="q">Revenues $ 132</p>
+        </blockquote>
+      </div>
+      <div class="split">
+        <div><h4>Impact</h4><p>It undermines the reliability of the stub-period acquisition disclosures and any contribution analysis built on them.</p></div>
+        <div><h4>Recommendation</h4><p>Reconcile the Seagen stub-period revenue and disclose the reason for the $12 million difference.</p></div>
+      </div>
+    </article>
+
+    <article class="finding sev-medium">
+      <div class="fhead">
+        <span class="badge">medium</span>
+        <span class="kind">Numeric mismatch</span>
+        <span class="conf">F-005 · confidence 80%</span>
+        <span class="chk chk-confirmed">confirmed</span>
+      </div>
+      <h3>Walmart&#39;s equity statement &#39;Consolidated net income&#39; line does not equal consolidated net income</h3>
+      <p>The equity statement line labelled &#39;Consolidated net income&#39; totals to $22,319 million, while the income statement reports consolidated net income of $22,270 million. The $49 million difference appears to relate to the redeemable noncontrolling interest but is not labeled or reconciled on the face of the equity statement.</p>
+      <div class="evidence">
+        <blockquote>
+          <div class="doc">WMT-10-K-2026.txt <span class="loc">· Consolidated Statements of Income</span><span class="vbadge v-verified">verified</span></div>
+          <p class="q">Consolidated net income 22,270 20,157 16,270</p>
+        </blockquote>
+<blockquote>
+          <div class="doc">WMT-10-K-2026.txt <span class="loc">· Consolidated Statements of Shareholders&#39; Equity, fiscal 2026 column</span><span class="vbadge v-verified">verified</span></div>
+          <p class="q">Consolidated net income 21,893 21,893 426 22,319</p>
+        </blockquote>
+      </div>
+      <div class="split">
+        <div><h4>Impact</h4><p>It creates an unexplained reconciliation break between two primary financial statements, which matters to readers tying net income to equity.</p></div>
+        <div><h4>Recommendation</h4><p>Separate or reconcile the redeemable noncontrolling interest on the face of the equity statement so the line agrees to consolidated net income.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <h2>Corpus</h2>
+    <div class="docs"><div class="docrow"><span class="name">JPM-10-K-2026-02-13.txt</span><span class="role">JPMorgan Chase 2025 Form 10-K</span><span class="size">1.4 MiB</span></div>
+<div class="docrow"><span class="name">MSFT-10-K-2024-07-30.txt</span><span class="role">Microsoft 2024 Form 10-K</span><span class="size">471.3 KiB</span></div>
+<div class="docrow"><span class="name">MSFT-10-K-2025-07-30.txt</span><span class="role">Microsoft 2025 Form 10-K</span><span class="size">423.6 KiB</span></div>
+<div class="docrow"><span class="name">MSFT-10-K-2026-07-29.txt</span><span class="role">Microsoft 2026 Form 10-K</span><span class="size">436.8 KiB</span></div>
+<div class="docrow"><span class="name">PFE-10-K-2024-02-22.txt</span><span class="role">Pfizer 2023 Form 10-K</span><span class="size">765.9 KiB</span></div>
+<div class="docrow"><span class="name">PFE-10-K-2025-02-27.txt</span><span class="role">Pfizer 2024 Form 10-K</span><span class="size">747.7 KiB</span></div>
+<div class="docrow"><span class="name">PFE-10-K-2026-02-26.txt</span><span class="role">Pfizer 2025 Form 10-K</span><span class="size">735.0 KiB</span></div>
+<div class="docrow"><span class="name">WMT-10-K-2024-03-15.txt</span><span class="role">Walmart fiscal 2024 Form 10-K</span><span class="size">398.5 KiB</span></div>
+<div class="docrow"><span class="name">WMT-10-K-2025-03-14.txt</span><span class="role">Walmart fiscal 2025 Form 10-K</span><span class="size">391.8 KiB</span></div>
+<div class="docrow"><span class="name">WMT-10-K-2026-03-13.txt</span><span class="role">Walmart fiscal 2026 Form 10-K</span><span class="size">379.3 KiB</span></div></div>
+  </section>
+
+  <footer>Generated by Crosscheck · powered by SubQ Savant (subq-savant-1.4) · one request, whole corpus, no retrieval.</footer>
+</div>
+</body>
+</html>

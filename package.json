@@ -10,7 +10,8 @@
     "start": "node src/cli.js",
     "ui": "node src/server.js",
     "eval": "node eval/run-eval.js",
-    "demo": "node src/cli.js audit examples/corpus-regulatory --pdf-text --out examples/demo-report.html --json examples/demo-report.json --effort high"
+    "demo": "node src/cli.js audit examples/corpus-regulatory --pdf-text --out examples/demo-report.html --json examples/demo-report.json --effort high",
+    "demo:sec": "node src/cli.js audit examples/corpus-sec --out examples/sec-report.html --json examples/sec-report.json --effort low --max-tokens 80000"
   },
   "engines": {
     "node": ">=20"
