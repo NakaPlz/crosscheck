@@ -1,0 +1,28 @@
+{
+  "name": "crosscheck",
+  "version": "0.1.0",
+  "description": "Cross-document contradiction auditor powered by SubQ Savant's long context.",
+  "type": "module",
+  "bin": {
+    "crosscheck": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "demo": "node src/cli.js audit examples/corpus-regulatory --pdf-text --out examples/demo-report.html --json examples/demo-report.json --effort high"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "subq",
+    "savant",
+    "long-context",
+    "contracts",
+    "audit",
+    "contradictions"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "pdf-parse": "^2.4.5"
+  }
+}
