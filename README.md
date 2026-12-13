@@ -38,7 +38,7 @@ Scale demo: ten SEC 10-K filings were audited in a single request of **1,437,287
 Requirements: Node.js 20+ and a SubQ API key from [console.subq.ai](https://console.subq.ai/api-keys).
 
 ```bash
-git clone https://github.com/NakaPlz/contradictions_hunter crosscheck
+git clone https://github.com/NakaPlz/crosscheck crosscheck
 cd crosscheck
 npm install
 
@@ -69,8 +69,10 @@ crosscheck ask <corpus-dir> <question...> [options]
 | `--effort <level>` | `low`, `high` (default) or `max` reasoning effort |
 | `--focus <text>` | Extra focus, e.g. `"data retention and liability caps"` |
 | `--goal <text>` | Replace the default audit goal |
-| `--max-tokens <n>` | Cap generated tokens (reasoning included), default 32000 |
+| `--lens <name>` | `contradictions` (default) or `changes` (silent reversals, unreconciled figures across documents) |
+| `--max-tokens <n>` | Cap generated tokens (reasoning included). Default scales with effort: `low` 32000, `high` 100000, `max` 160000 |
 | `--model <id>` | Model ID (default `subq-savant-1.4`) |
+| `--timeout <secs>` | Abort the request if it runs longer than this |
 | `--pdf-text` | Extract PDF text locally instead of sending PDFs natively (far fewer tokens for large PDFs) |
 | `--no-verify` | Skip the second verification pass |
 | `--name <text>` | Corpus name shown in the report |

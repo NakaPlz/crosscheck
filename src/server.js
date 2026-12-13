@@ -5,7 +5,7 @@ import { loadDotEnv } from "./env.js";
 import { formatBytes, loadCorpus } from "./corpus.js";
 import { runAudit } from "./audit.js";
 import { renderHtmlReport } from "./report.js";
-import { getConfig } from "./subq.js";
+import { defaultMaxTokens, getConfig } from "./subq.js";
 
 const PORT = Number(process.env.PORT || 3210);
 const REPORTS_DIR = path.resolve("reports");
@@ -159,7 +159,7 @@ async function handleRun(request, response) {
       corpus,
       focus,
       effort,
-      maxTokens: 32000,
+      maxTokens: defaultMaxTokens(effort),
       stream: true,
       onStage: (stage) => write(stage),
       onProgress: ({ contentChars, reasoningChars }) => {

@@ -23,6 +23,12 @@ export function requireApiKey() {
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504, 529]);
 
+const DEFAULT_MAX_TOKENS = { low: 32000, high: 100000, max: 160000 };
+
+export function defaultMaxTokens(effort = "high") {
+  return DEFAULT_MAX_TOKENS[effort] || DEFAULT_MAX_TOKENS.high;
+}
+
 function buildBody({ system, parts, schema, effort, maxTokens, model, stream }) {
   const body = {
     model: model || getConfig().model,
@@ -87,7 +93,7 @@ async function consumeStream(response, onProgress) {
 
   if (finishReason === "length") {
     throw new Error(
-      "The model hit max_tokens before finishing (finish_reason=length). Raise --max-tokens or lower --effort.",
+      "The model hit max_tokens before finishing (finish_reason=length). Reasoning counts toward max_tokens: raise --max-tokens or lower --effort.",
     );
   }
 
@@ -126,6 +132,7 @@ export async function chat({
       });
     } catch (err) {
       lastError = err;
+      if (err.name === "AbortError" || err.name === "TimeoutError") throw err;
       if (attempt === 4) throw err;
       await sleep(2000 * attempt);
       continue;
@@ -175,7 +182,7 @@ export async function chat({
 
     if (choice.finish_reason === "length") {
       throw new Error(
-        "The model hit max_tokens before finishing (finish_reason=length). Raise --max-tokens or lower --effort.",
+        "The model hit max_tokens before finishing (finish_reason=length). Reasoning counts toward max_tokens: raise --max-tokens or lower --effort.",
       );
     }
 

@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadCorpus } from "../src/corpus.js";
 import { loadDotEnv } from "../src/env.js";
+import { defaultMaxTokens } from "../src/subq.js";
 import { runAudit } from "../src/audit.js";
 import { quoteInText } from "../src/verify.js";
 import { buildBm25, chunkCorpus, search } from "./rag-baseline.js";
@@ -168,7 +169,7 @@ async function main() {
     const audit = await runAudit({
       corpus,
       effort,
-      maxTokens: 32000,
+      maxTokens: defaultMaxTokens(effort),
       verify: false,
       stream: true,
       onProgress: ({ contentChars, reasoningChars }) => {

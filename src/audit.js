@@ -12,9 +12,9 @@ import { verifyFindings } from "./verify.js";
 
 const SEVERITY_ORDER = ["critical", "high", "medium", "low"];
 
-export function prepareAudit({ corpus, focus, goal, effort = "high", maxTokens }) {
+export function prepareAudit({ corpus, focus, goal, effort = "high", maxTokens, lens }) {
   const parts = [
-    { type: "text", text: buildAuditUserText({ corpus, focus, goal }) },
+    { type: "text", text: buildAuditUserText({ corpus, focus, goal, lens }) },
     ...corpus.documents.map(documentToPart),
   ];
   return { system: AUDIT_SYSTEM, parts, schema: AUDIT_SCHEMA, effort, maxTokens };
@@ -57,13 +57,14 @@ export async function runAudit({
   goal,
   effort,
   maxTokens,
+  lens,
   signal,
   stream = false,
   onProgress,
   onStage,
   verify = true,
 }) {
-  const request = prepareAudit({ corpus, focus, goal, effort, maxTokens });
+  const request = prepareAudit({ corpus, focus, goal, effort, maxTokens, lens });
   const result = await chat({ ...request, signal, stream, onProgress });
   const parsed = parseJsonContent(result.content, "audit");
 

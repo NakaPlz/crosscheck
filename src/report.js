@@ -16,6 +16,7 @@ const KIND_LABELS = {
   numeric_mismatch: "Numeric mismatch",
   broken_cross_reference: "Broken cross-reference",
   scope_conflict: "Scope conflict",
+  cross_document_change: "Cross-document change",
 };
 
 const CSS = `

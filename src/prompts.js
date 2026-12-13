@@ -20,7 +20,14 @@ Rules:
 - The summary should be 2-4 sentences: what the corpus is, how consistent it is overall, and the most serious theme.
 - Write everything in English, plainly and concretely.`;
 
-export function buildAuditUserText({ corpus, focus, goal }) {
+const LENS_GOALS = {
+  contradictions:
+    "Goal: find every genuine contradiction or inconsistency across the whole corpus, and rank them by real-world impact.",
+  changes:
+    "Goal: find where the documents disagree with each other about the same subject. Focus on: the same metric, claim, commitment or term stated with different values in different documents; a later document that silently reverses an earlier statement; figures that no longer reconcile across documents; and disclosures that changed without being flagged as a restatement. Treat a changed figure for the same period, a reversed commitment, or a metric that no longer reconciles as a finding.",
+};
+
+export function buildAuditUserText({ corpus, focus, goal, lens = "contradictions" }) {
   const lines = [];
   lines.push(
     `Audit the attached corpus of ${corpus.documents.length} document(s) (${corpus.totalBytes} bytes in total).`,
@@ -29,10 +36,8 @@ export function buildAuditUserText({ corpus, focus, goal }) {
   lines.push("Documents in this request:");
   for (const doc of corpus.documents) lines.push(`- ${doc.name}`);
   lines.push("");
-  lines.push(
-    goal ||
-      "Goal: find every genuine contradiction or inconsistency across the whole corpus, and rank them by real-world impact.",
-  );
+  lines.push(`Audit lens: ${lens}`);
+  lines.push(goal || LENS_GOALS[lens] || LENS_GOALS.contradictions);
   if (focus) {
     lines.push("");
     lines.push(`Extra focus from the user: ${focus}`);
@@ -92,6 +97,7 @@ export const AUDIT_SCHEMA = {
                 "numeric_mismatch",
                 "broken_cross_reference",
                 "scope_conflict",
+                "cross_document_change",
               ],
             },
             title: { type: "string" },

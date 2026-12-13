@@ -6,7 +6,7 @@ import { estimateTokens, formatBytes, loadCorpus } from "./corpus.js";
 import { prepareAudit, runAudit } from "./audit.js";
 import { prepareAsk, runAsk } from "./ask.js";
 import { renderHtmlReport } from "./report.js";
-import { getConfig } from "./subq.js";
+import { getConfig, defaultMaxTokens } from "./subq.js";
 
 const HELP = `Crosscheck - cross-document contradiction auditor powered by SubQ Savant.
 
@@ -20,8 +20,12 @@ Options:
   --effort <level>   Reasoning effort: low | high | max (default: high)
   --focus <text>     Extra focus for the audit (e.g. "payment terms and liability caps")
   --goal <text>      Replace the default audit goal
-  --max-tokens <n>   Cap generated tokens (reasoning included)
+  --lens <name>      Audit lens: contradictions (default) or changes
+                     (changes targets silent reversals and unreconciled figures)
+  --max-tokens <n>   Cap generated tokens (reasoning included). Default scales with
+                     effort: low 32000, high 100000, max 160000
   --model <id>       Model ID (default: subq-savant-1.4)
+  --timeout <secs>   Abort the request if it runs longer than this
   --pdf-text         Extract text from PDFs locally instead of sending them natively
                      (far fewer tokens for large PDFs)
   --no-verify        Skip the second verification pass over the findings
@@ -48,6 +52,8 @@ const VALUE_FLAGS = new Set([
   "max-tokens",
   "model",
   "name",
+  "timeout",
+  "lens",
 ]);
 
 function parseArgs(argv) {
@@ -121,8 +127,9 @@ async function commandAudit(args) {
 
   const config = getConfig();
   const model = flags.model || config.model;
-  const effort = flags.effort || "high";
-  const maxTokens = flags["max-tokens"] ? Number(flags["max-tokens"]) : 32000;
+  const effort = flags.effort || 'high';
+  const signal = flags.timeout ? AbortSignal.timeout(Number(flags.timeout) * 1000) : undefined;
+  const maxTokens = flags["max-tokens"] ? Number(flags["max-tokens"]) : defaultMaxTokens(effort);
 
   const corpus = await loadCorpus(dir, { pdfText: Boolean(flags["pdf-text"]) });
   printCorpusStats(corpus);
@@ -149,8 +156,10 @@ async function commandAudit(args) {
       corpus,
       focus: flags.focus,
       goal: flags.goal,
+      lens: flags.lens,
       effort,
       maxTokens,
+      signal,
       stream: true,
       onProgress: ticker.onProgress,
       onStage: ticker.onStage,
@@ -221,8 +230,9 @@ async function commandAsk(args) {
   }
 
   const config = getConfig();
-  const effort = flags.effort || "high";
-  const maxTokens = flags["max-tokens"] ? Number(flags["max-tokens"]) : 32000;
+  const effort = flags.effort || 'high';
+  const signal = flags.timeout ? AbortSignal.timeout(Number(flags.timeout) * 1000) : undefined;
+  const maxTokens = flags["max-tokens"] ? Number(flags["max-tokens"]) : defaultMaxTokens(effort);
 
   const corpus = await loadCorpus(dir, { pdfText: Boolean(flags["pdf-text"]) });
   printCorpusStats(corpus);
@@ -243,6 +253,7 @@ async function commandAsk(args) {
       question,
       effort,
       maxTokens,
+      signal,
       stream: true,
       onProgress: ticker.onProgress,
     });
