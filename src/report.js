@@ -56,6 +56,13 @@ h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute
 blockquote{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
 blockquote .doc{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
 blockquote .loc{color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
+.vbadge{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-left:8px}
+.v-verified,.v-relaxed{background:#142a22;color:#57d9a3}
+.v-partial{background:#2c2814;color:#f7d154}
+.v-unverified{background:#2a1620;color:#ff5c6c}
+.chk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-left:8px}
+.chk-confirmed{background:#142a22;color:#57d9a3}
+.chk-uncertain{background:#2c2814;color:#f7d154}
 blockquote .q{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;color:#cdd3e2;white-space:pre-wrap}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
 .split h4{margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -81,6 +88,7 @@ export function renderHtmlReport({ corpus, audit, meta }) {
         <span class="badge">${esc(f.severity)}</span>
         <span class="kind">${esc(KIND_LABELS[f.kind] || f.kind)}</span>
         <span class="conf">${esc(f.id)} · confidence ${esc(f.confidence)}%</span>
+        ${f.check ? `<span class="chk chk-${esc(f.check.verdict)}">${esc(f.check.verdict)}</span>` : ""}
       </div>
       <h3>${esc(f.title)}</h3>
       <p>${esc(f.explanation)}</p>
@@ -88,7 +96,7 @@ export function renderHtmlReport({ corpus, audit, meta }) {
         ${f.evidence
           .map(
             (e) => `<blockquote>
-          <div class="doc">${esc(e.document)} <span class="loc">${e.location ? `· ${esc(e.location)}` : ""}</span></div>
+          <div class="doc">${esc(e.document)} <span class="loc">${e.location ? `· ${esc(e.location)}` : ""}</span>${e.verification ? `<span class="vbadge v-${esc(e.verification.status)}">${esc(e.verification.status)}</span>` : ""}</div>
           <p class="q">${esc(e.quote)}</p>
         </blockquote>`,
           )
@@ -134,6 +142,8 @@ export function renderHtmlReport({ corpus, audit, meta }) {
     <span class="chip">${formatBytes(corpus.totalBytes)} · ~${promptTokens.toLocaleString("en-US")} prompt tokens</span>
     <span class="chip">model <b>${esc(meta.model)}</b></span>
     <span class="chip">effort <b>${esc(meta.effort)}</b></span>
+    ${audit.findings.some((f) => f.check) ? `<span class="chip">second-pass verified</span>` : ""}
+    ${audit.rejected ? `<span class="chip"><b>${audit.rejected}</b> rejected by verification</span>` : ""}
     ${reasoningTokens ? `<span class="chip">${reasoningTokens.toLocaleString("en-US")} reasoning tokens</span>` : ""}
     <span class="chip">${esc(meta.date)}</span>
   </div>

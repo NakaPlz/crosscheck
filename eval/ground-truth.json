@@ -1,0 +1,140 @@
+{
+  "corpus": "Synthetic enterprise SaaS deal room (Northwind Analytics / Helios Cloud Systems)",
+  "items": [
+    {
+      "id": "GT1",
+      "topic": "Liability cap",
+      "severity": "critical",
+      "sides": [
+        { "doc": "master-services-agreement.md", "quote": "THE AGGREGATE LIABILITY OF EACH PARTY ARISING OUT OF OR RELATED TO THIS AGREEMENT SHALL NOT EXCEED THE TOTAL FEES PAID OR PAYABLE BY CUSTOMER IN THE TWELVE (12) MONTHS PRECEDING THE EVENT GIVING RISE TO THE CLAIM" },
+        { "doc": "order-form.md", "quote": "Vendor's aggregate liability under this Order Form shall in no event exceed US$250,000" }
+      ]
+    },
+    {
+      "id": "GT2",
+      "topic": "Payment terms",
+      "severity": "high",
+      "sides": [
+        { "doc": "master-services-agreement.md", "quote": "invoices are payable within thirty (30) days of receipt" },
+        { "doc": "order-form.md", "quote": "Payment shall be made net sixty (60) days from invoice date." }
+      ]
+    },
+    {
+      "id": "GT3",
+      "topic": "Data retention after termination",
+      "severity": "critical",
+      "sides": [
+        { "doc": "data-processing-addendum.md", "quote": "Processor will delete all Controller Personal Data within thirty (30) days of the effective date of termination" },
+        { "doc": "security-overview.md", "quote": "Customer data, including backups and associated logs, is retained for twelve (12) months following contract termination" }
+      ]
+    },
+    {
+      "id": "GT4",
+      "topic": "Security breach notification window",
+      "severity": "critical",
+      "sides": [
+        { "doc": "data-processing-addendum.md", "quote": "Processor will notify Controller of a Security Incident without undue delay and in any event within seventy-two (72) hours" },
+        { "doc": "security-overview.md", "quote": "Security incidents affecting customer data are reported to affected customers within five (5) business days" }
+      ]
+    },
+    {
+      "id": "GT5",
+      "topic": "Termination for convenience notice",
+      "severity": "high",
+      "sides": [
+        { "doc": "master-services-agreement.md", "quote": "Customer may terminate for convenience upon sixty (60) days' prior written notice" },
+        { "doc": "order-form.md", "quote": "Customer may terminate this Order Form for convenience on thirty (30) days' notice." }
+      ]
+    },
+    {
+      "id": "GT6",
+      "topic": "Subscription term and renewal",
+      "severity": "high",
+      "sides": [
+        { "doc": "master-services-agreement.md", "quote": "the subscription shall automatically renew for successive twelve (12) month periods" },
+        { "doc": "order-form.md", "quote": "The subscription is month-to-month and renews monthly" }
+      ]
+    },
+    {
+      "id": "GT7",
+      "topic": "SLA credit cap",
+      "severity": "medium",
+      "sides": [
+        { "doc": "service-level-agreement.md", "quote": "Service credits shall not exceed twenty-five percent (25%) of the monthly fee for the affected month" },
+        { "doc": "order-form.md", "quote": "SLA credits are capped at ten percent (10%) of the monthly subscription fee" }
+      ]
+    },
+    {
+      "id": "GT8",
+      "topic": "Uptime commitment",
+      "severity": "high",
+      "sides": [
+        { "doc": "service-level-agreement.md", "quote": "Vendor commits to a monthly Availability Commitment of 99.9%" },
+        { "doc": "order-form.md", "quote": "The Platform will be available 99.5% of the time" }
+      ]
+    },
+    {
+      "id": "GT9",
+      "topic": "P1 support response time",
+      "severity": "medium",
+      "sides": [
+        { "doc": "service-level-agreement.md", "quote": "Severity 1 incidents are acknowledged within one (1) hour" },
+        { "doc": "order-form.md", "quote": "Priority 1 support requests will receive a response within four (4) business hours." }
+      ]
+    },
+    {
+      "id": "GT10",
+      "topic": "Cyber liability insurance amount",
+      "severity": "high",
+      "sides": [
+        { "doc": "master-services-agreement.md", "quote": "cyber liability insurance of not less than US$5,000,000" },
+        { "doc": "security-overview.md", "quote": "Helios maintains cyber liability coverage of US$1,000,000" }
+      ]
+    },
+    {
+      "id": "GT11",
+      "topic": "Subprocessor notice period",
+      "severity": "medium",
+      "sides": [
+        { "doc": "data-processing-addendum.md", "quote": "Controller will be notified at least thirty (30) days in advance of any new Subprocessor" },
+        { "doc": "security-overview.md", "quote": "Customers are notified of new subprocessors ten (10) days before onboarding" }
+      ]
+    },
+    {
+      "id": "GT12",
+      "topic": "Confidentiality survival period",
+      "severity": "medium",
+      "sides": [
+        { "doc": "mutual-nda.md", "quote": "The confidentiality obligations in this NDA survive for five (5) years after termination or expiry." },
+        { "doc": "master-services-agreement.md", "quote": "The obligations in this Section survive termination for three (3) years." }
+      ]
+    },
+    {
+      "id": "GT13",
+      "topic": "Audit frequency",
+      "severity": "medium",
+      "sides": [
+        { "doc": "data-processing-addendum.md", "quote": "Controller may conduct no more than one (1) audit per twelve (12) month period" },
+        { "doc": "security-overview.md", "quote": "Customers may conduct audits at any time upon request" }
+      ]
+    },
+    {
+      "id": "GT14",
+      "topic": "Ownership of deliverables",
+      "severity": "high",
+      "sides": [
+        { "doc": "statement-of-work.md", "quote": "All deliverables produced under this SOW, including custom dashboard definitions and migration scripts, shall be the exclusive property of Customer" },
+        { "doc": "master-services-agreement.md", "quote": "Vendor retains all right, title and interest in and to any tools, templates and deliverables developed by Vendor" }
+      ]
+    },
+    {
+      "id": "GT15",
+      "topic": "Deletion certificate timing",
+      "severity": "low",
+      "sides": [
+        { "doc": "data-processing-addendum.md", "quote": "Upon written request, Processor will provide a certificate of deletion within ten (10) business days." },
+        { "doc": "security-overview.md", "quote": "Upon request, Helios provides written certification of deletion within thirty (30) days." }
+      ]
+    }
+  ]
+}

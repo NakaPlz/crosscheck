@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
+import { loadDotEnv } from "./env.js";
 import { estimateTokens, formatBytes, loadCorpus } from "./corpus.js";
 import { prepareAudit, runAudit } from "./audit.js";
 import { prepareAsk, runAsk } from "./ask.js";
@@ -24,6 +24,7 @@ Options:
   --model <id>       Model ID (default: subq-savant-1.4)
   --pdf-text         Extract text from PDFs locally instead of sending them natively
                      (far fewer tokens for large PDFs)
+  --no-verify        Skip the second verification pass over the findings
   --dry-run          Build the request and show corpus stats without calling the API
   -h, --help         Show this help
 
@@ -37,22 +38,6 @@ Examples:
   crosscheck audit ./contracts --effort max --focus "data retention and liability"
   crosscheck ask ./contracts "Which party can terminate for convenience, and with how much notice?"
 `;
-
-function loadDotEnv(file = ".env") {
-  let content;
-  try {
-    content = readFileSync(file, "utf8");
-  } catch {
-    return;
-  }
-  for (const line of content.split(/\r?\n/)) {
-    const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
-    if (!match) continue;
-    const [, key, rawValue] = match;
-    if (process.env[key] !== undefined) continue;
-    process.env[key] = rawValue.replace(/^(['"])(.*)\1$/, "$2");
-  }
-}
 
 const VALUE_FLAGS = new Set([
   "out",
@@ -108,6 +93,27 @@ function printUsage(usage) {
   );
 }
 
+function startTicker() {
+  const started = Date.now();
+  let detail = "";
+  const timer = setInterval(() => {
+    process.stderr.write(`\r  ${Math.round((Date.now() - started) / 1000)}s${detail}`);
+  }, 1000);
+  return {
+    onProgress: (progress) => {
+      detail = ` · reasoning ${progress.reasoningChars} chars · answer ${progress.contentChars} chars`;
+    },
+    onStage: (stage) => {
+      detail = "";
+      process.stderr.write(`\r${" ".repeat(72)}\r  ${stage}\n`);
+    },
+    stop: () => {
+      clearInterval(timer);
+      process.stderr.write(`\r${" ".repeat(72)}\r`);
+    },
+  };
+}
+
 async function commandAudit(args) {
   const { flags, positional } = parseArgs(args);
   const dir = positional[0];
@@ -136,17 +142,30 @@ async function commandAudit(args) {
 
   console.log(`Auditing with ${model} (effort: ${effort})...`);
   const started = Date.now();
-  const audit = await runAudit({
-    corpus,
-    focus: flags.focus,
-    goal: flags.goal,
-    effort,
-    maxTokens,
-  });
+  const ticker = startTicker();
+  let audit;
+  try {
+    audit = await runAudit({
+      corpus,
+      focus: flags.focus,
+      goal: flags.goal,
+      effort,
+      maxTokens,
+      stream: true,
+      onProgress: ticker.onProgress,
+      onStage: ticker.onStage,
+      verify: !flags["no-verify"],
+    });
+  } finally {
+    ticker.stop();
+  }
   const elapsed = ((Date.now() - started) / 1000).toFixed(1);
 
   console.log(`Done in ${elapsed}s.`);
   printUsage(audit.usage);
+  if (audit.rejected) {
+    console.log(`Verification pass rejected ${audit.rejected} finding(s).`);
+  }
   console.log("");
   console.log(`Summary: ${audit.summary}`);
   console.log("");
@@ -216,7 +235,20 @@ async function commandAsk(args) {
   }
 
   console.log(`Asking ${flags.model || config.model} (effort: ${effort})...`);
-  const result = await runAsk({ corpus, question, effort, maxTokens });
+  const ticker = startTicker();
+  let result;
+  try {
+    result = await runAsk({
+      corpus,
+      question,
+      effort,
+      maxTokens,
+      stream: true,
+      onProgress: ticker.onProgress,
+    });
+  } finally {
+    ticker.stop();
+  }
   printUsage(result.usage);
   console.log("");
   console.log(result.answer);

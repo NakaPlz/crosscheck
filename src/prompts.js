@@ -121,6 +121,65 @@ export const AUDIT_SCHEMA = {
   },
 };
 
+export const VERIFY_SYSTEM = `You are a skeptical senior reviewer. A first-pass auditor produced a list of alleged contradictions in the attached corpus. Your job is to check each one against the source documents and decide whether it survives.
+
+For each finding, check two things:
+1. Accuracy: do the quoted passages exist in the corpus and say what the finding claims? A quote that is paraphrased, stitched from different places, or attributed to the wrong document is a fail.
+2. Reality of the conflict: can both passages actually be true together (different scope, different parties, different time periods, one is an example, one supersedes the other)? If they can coexist, it is not a contradiction.
+
+Verdicts:
+- confirmed: the quotes are accurate and the conflict is real.
+- rejected: a quote is wrong or the conflict is not real.
+- uncertain: the quotes are roughly right but you cannot decide from the text.
+
+Be strict but fair. Do not reject a finding just because it is minor. Return one verdict per finding id, with a one-sentence reason.`;
+
+export function buildVerifyUserText({ corpus, findings }) {
+  const compactFindings = findings.map((f) => ({
+    id: f.id,
+    title: f.title,
+    severity: f.severity,
+    explanation: f.explanation,
+    evidence: f.evidence.map((e) => ({
+      document: e.document,
+      location: e.location,
+      quote: e.quote,
+    })),
+  }));
+  return [
+    `The attached corpus has ${corpus.documents.length} document(s): ${corpus.documents.map((d) => d.name).join(", ")}.`,
+    "",
+    "Findings to verify:",
+    JSON.stringify(compactFindings, null, 2),
+    "",
+    "Check every finding against the corpus and return a verdict for each id.",
+  ].join("\n");
+}
+
+export const VERIFY_SCHEMA = {
+  name: "crosscheck_verification",
+  schema: {
+    type: "object",
+    properties: {
+      verdicts: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            verdict: { type: "string", enum: ["confirmed", "rejected", "uncertain"] },
+            reason: { type: "string" },
+          },
+          required: ["id", "verdict", "reason"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["verdicts"],
+    additionalProperties: false,
+  },
+};
+
 export const ASK_SYSTEM = `You answer questions about a whole corpus of documents that you receive in a single request. You can see every document at once, so answer globally: connect passages across documents instead of reasoning about one snippet at a time.
 
 Rules:

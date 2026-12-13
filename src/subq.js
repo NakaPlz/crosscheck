@@ -23,26 +23,15 @@ export function requireApiKey() {
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504, 529]);
 
-export async function chat({
-  system,
-  parts,
-  schema,
-  effort = "high",
-  maxTokens,
-  model,
-  signal,
-}) {
-  const config = getConfig();
-  const apiKey = requireApiKey();
-
+function buildBody({ system, parts, schema, effort, maxTokens, model, stream }) {
   const body = {
-    model: model || config.model,
+    model: model || getConfig().model,
     messages: [
       ...(system ? [{ role: "system", content: system }] : []),
       { role: "user", content: parts },
     ],
     reasoning_effort: effort,
-    stream: false,
+    stream: Boolean(stream),
   };
   if (schema) {
     body.response_format = {
@@ -51,10 +40,78 @@ export async function chat({
     };
   }
   if (maxTokens) body.max_tokens = maxTokens;
+  return body;
+}
 
-  const payload = JSON.stringify(body);
+async function consumeStream(response, onProgress) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let content = "";
+  let reasoning = "";
+  let usage = null;
+  let finishReason = null;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let newline;
+    while ((newline = buffer.indexOf("\n")) !== -1) {
+      const line = buffer.slice(0, newline).trim();
+      buffer = buffer.slice(newline + 1);
+      if (!line.startsWith("data:")) continue;
+      const data = line.slice(5).trim();
+      if (data === "[DONE]") continue;
+      let chunk;
+      try {
+        chunk = JSON.parse(data);
+      } catch {
+        continue;
+      }
+      if (chunk.usage) usage = chunk.usage;
+      const choice = chunk.choices?.[0];
+      if (!choice) continue;
+      if (choice.finish_reason) finishReason = choice.finish_reason;
+      const delta = choice.delta || {};
+      if (delta.reasoning) reasoning += delta.reasoning;
+      if (delta.content) content += delta.content;
+      if (onProgress) {
+        onProgress({
+          contentChars: content.length,
+          reasoningChars: reasoning.length,
+        });
+      }
+    }
+  }
+
+  if (finishReason === "length") {
+    throw new Error(
+      "The model hit max_tokens before finishing (finish_reason=length). Raise --max-tokens or lower --effort.",
+    );
+  }
+
+  return { content, reasoning: reasoning || null, usage: usage || {} };
+}
+
+export async function chat({
+  system,
+  parts,
+  schema,
+  effort = "high",
+  maxTokens,
+  model,
+  signal,
+  stream = false,
+  onProgress,
+}) {
+  const config = getConfig();
+  const apiKey = requireApiKey();
+  const payload = JSON.stringify(
+    buildBody({ system, parts, schema, effort, maxTokens, model, stream }),
+  );
+
   let lastError;
-
   for (let attempt = 1; attempt <= 4; attempt++) {
     let response;
     try {
@@ -74,17 +131,14 @@ export async function chat({
       continue;
     }
 
-    const text = await response.text();
-    let json;
-    try {
-      json = JSON.parse(text);
-    } catch {
-      throw new Error(
-        `SubQ API returned non-JSON (HTTP ${response.status}): ${text.slice(0, 400)}`,
-      );
-    }
-
     if (!response.ok) {
+      const text = await response.text();
+      let json = {};
+      try {
+        json = JSON.parse(text);
+      } catch {
+        // keep raw text for the message below
+      }
       const apiError = json.error || {};
       let hint = "";
       if (response.status === 413) {
@@ -102,12 +156,26 @@ export async function chat({
       throw error;
     }
 
+    if (stream) {
+      return await consumeStream(response, onProgress);
+    }
+
+    const text = await response.text();
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      throw new Error(
+        `SubQ API returned non-JSON (HTTP ${response.status}): ${text.slice(0, 400)}`,
+      );
+    }
+
     const choice = json.choices?.[0];
     if (!choice) throw new Error("SubQ API response has no choices.");
 
     if (choice.finish_reason === "length") {
       throw new Error(
-        "The model hit max_tokens before finishing (finish_reason=length). Raise max_tokens or lower --effort.",
+        "The model hit max_tokens before finishing (finish_reason=length). Raise --max-tokens or lower --effort.",
       );
     }
 

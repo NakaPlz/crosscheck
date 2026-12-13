@@ -1,0 +1,325 @@
+{
+  "generatedAt": "2026-12-13T05:25:01.757Z",
+  "corpus": {
+    "documents": 10,
+    "estimatedTokens": 9134
+  },
+  "retrieval": [
+    {
+      "chunkSize": 1000,
+      "overlap": 100,
+      "chunks": 44,
+      "ks": [
+        {
+          "k": 3,
+          "forward": 9,
+          "either": 13,
+          "total": 15
+        },
+        {
+          "k": 5,
+          "forward": 10,
+          "either": 15,
+          "total": 15
+        },
+        {
+          "k": 10,
+          "forward": 13,
+          "either": 15,
+          "total": 15
+        }
+      ]
+    },
+    {
+      "chunkSize": 2000,
+      "overlap": 200,
+      "chunks": 24,
+      "ks": [
+        {
+          "k": 3,
+          "forward": 10,
+          "either": 12,
+          "total": 15
+        },
+        {
+          "k": 5,
+          "forward": 10,
+          "either": 15,
+          "total": 15
+        },
+        {
+          "k": 10,
+          "forward": 14,
+          "either": 15,
+          "total": 15
+        }
+      ]
+    },
+    {
+      "chunkSize": 4000,
+      "overlap": 400,
+      "chunks": 13,
+      "ks": [
+        {
+          "k": 3,
+          "forward": 10,
+          "either": 12,
+          "total": 15
+        },
+        {
+          "k": 5,
+          "forward": 10,
+          "either": 15,
+          "total": 15
+        },
+        {
+          "k": 10,
+          "forward": 15,
+          "either": 15,
+          "total": 15
+        }
+      ]
+    }
+  ],
+  "model": {
+    "effort": "low",
+    "findings": 15,
+    "found": 13,
+    "split": 0,
+    "recall": 0.8666666666666667,
+    "usage": {
+      "prompt_tokens": 8701,
+      "completion_tokens": 20402,
+      "total_tokens": 29103,
+      "prompt_tokens_details": {
+        "cached_tokens": 8576
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 15490
+      }
+    },
+    "perItem": [
+      {
+        "id": "GT1",
+        "topic": "Liability cap",
+        "found": false,
+        "finding": null,
+        "split": false,
+        "sides": {
+          "A": [],
+          "B": [
+            "F-010"
+          ]
+        }
+      },
+      {
+        "id": "GT2",
+        "topic": "Payment terms",
+        "found": false,
+        "finding": null,
+        "split": false,
+        "sides": {
+          "A": [],
+          "B": []
+        }
+      },
+      {
+        "id": "GT3",
+        "topic": "Data retention after termination",
+        "found": true,
+        "finding": "F-002",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-002"
+          ],
+          "B": [
+            "F-002"
+          ]
+        }
+      },
+      {
+        "id": "GT4",
+        "topic": "Security breach notification window",
+        "found": true,
+        "finding": "F-001",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-001"
+          ],
+          "B": [
+            "F-001"
+          ]
+        }
+      },
+      {
+        "id": "GT5",
+        "topic": "Termination for convenience notice",
+        "found": true,
+        "finding": "F-013",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-013"
+          ],
+          "B": [
+            "F-013"
+          ]
+        }
+      },
+      {
+        "id": "GT6",
+        "topic": "Subscription term and renewal",
+        "found": true,
+        "finding": "F-007",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-007",
+            "F-014"
+          ],
+          "B": [
+            "F-007"
+          ]
+        }
+      },
+      {
+        "id": "GT7",
+        "topic": "SLA credit cap",
+        "found": true,
+        "finding": "F-005",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-005"
+          ],
+          "B": [
+            "F-005"
+          ]
+        }
+      },
+      {
+        "id": "GT8",
+        "topic": "Uptime commitment",
+        "found": true,
+        "finding": "F-004",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-004"
+          ],
+          "B": [
+            "F-004"
+          ]
+        }
+      },
+      {
+        "id": "GT9",
+        "topic": "P1 support response time",
+        "found": true,
+        "finding": "F-006",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-006"
+          ],
+          "B": [
+            "F-006"
+          ]
+        }
+      },
+      {
+        "id": "GT10",
+        "topic": "Cyber liability insurance amount",
+        "found": true,
+        "finding": "F-009",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-009"
+          ],
+          "B": [
+            "F-009"
+          ]
+        }
+      },
+      {
+        "id": "GT11",
+        "topic": "Subprocessor notice period",
+        "found": true,
+        "finding": "F-003",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-003"
+          ],
+          "B": [
+            "F-003"
+          ]
+        }
+      },
+      {
+        "id": "GT12",
+        "topic": "Confidentiality survival period",
+        "found": true,
+        "finding": "F-015",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-015"
+          ],
+          "B": [
+            "F-015"
+          ]
+        }
+      },
+      {
+        "id": "GT13",
+        "topic": "Audit frequency",
+        "found": true,
+        "finding": "F-011",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-011"
+          ],
+          "B": [
+            "F-011"
+          ]
+        }
+      },
+      {
+        "id": "GT14",
+        "topic": "Ownership of deliverables",
+        "found": true,
+        "finding": "F-008",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-008"
+          ],
+          "B": [
+            "F-008"
+          ]
+        }
+      },
+      {
+        "id": "GT15",
+        "topic": "Deletion certificate timing",
+        "found": true,
+        "finding": "F-012",
+        "split": false,
+        "sides": {
+          "A": [
+            "F-012"
+          ],
+          "B": [
+            "F-012"
+          ]
+        }
+      }
+    ],
+    "extras": []
+  }
+}

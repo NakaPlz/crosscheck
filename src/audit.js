@@ -1,6 +1,14 @@
 import { chat, parseJsonContent } from "./subq.js";
 import { documentToPart } from "./corpus.js";
-import { AUDIT_SCHEMA, AUDIT_SYSTEM, buildAuditUserText } from "./prompts.js";
+import {
+  AUDIT_SCHEMA,
+  AUDIT_SYSTEM,
+  VERIFY_SCHEMA,
+  VERIFY_SYSTEM,
+  buildAuditUserText,
+  buildVerifyUserText,
+} from "./prompts.js";
+import { verifyFindings } from "./verify.js";
 
 const SEVERITY_ORDER = ["critical", "high", "medium", "low"];
 
@@ -10,6 +18,14 @@ export function prepareAudit({ corpus, focus, goal, effort = "high", maxTokens }
     ...corpus.documents.map(documentToPart),
   ];
   return { system: AUDIT_SYSTEM, parts, schema: AUDIT_SCHEMA, effort, maxTokens };
+}
+
+export function prepareVerification({ corpus, findings, effort = "high", maxTokens }) {
+  const parts = [
+    { type: "text", text: buildVerifyUserText({ corpus, findings }) },
+    ...corpus.documents.map(documentToPart),
+  ];
+  return { system: VERIFY_SYSTEM, parts, schema: VERIFY_SCHEMA, effort, maxTokens };
 }
 
 function normalizeFinding(finding, index) {
@@ -27,18 +43,61 @@ function normalizeFinding(finding, index) {
   };
 }
 
-export async function runAudit({ corpus, focus, goal, effort, maxTokens, signal }) {
+function sortFindings(findings) {
+  return findings.sort(
+    (a, b) =>
+      SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity) ||
+      b.confidence - a.confidence,
+  );
+}
+
+export async function runAudit({
+  corpus,
+  focus,
+  goal,
+  effort,
+  maxTokens,
+  signal,
+  stream = false,
+  onProgress,
+  onStage,
+  verify = true,
+}) {
   const request = prepareAudit({ corpus, focus, goal, effort, maxTokens });
-  const result = await chat({ ...request, signal });
+  const result = await chat({ ...request, signal, stream, onProgress });
   const parsed = parseJsonContent(result.content, "audit");
 
-  const findings = (parsed.findings || [])
-    .map(normalizeFinding)
-    .sort(
-      (a, b) =>
-        SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity) ||
-        b.confidence - a.confidence,
-    );
+  let findings = sortFindings((parsed.findings || []).map(normalizeFinding));
+  findings = verifyFindings(corpus, findings);
+
+  let verificationUsage = null;
+  let rejected = 0;
+  if (verify && findings.length > 0) {
+    if (onStage) onStage("Verifying findings with a second pass...");
+    const verifyRequest = prepareVerification({ corpus, findings, effort, maxTokens });
+    const verifyResult = await chat({
+      ...verifyRequest,
+      signal,
+      stream,
+      onProgress,
+    });
+    verificationUsage = verifyResult.usage;
+    const verdicts = parseJsonContent(verifyResult.content, "verification").verdicts || [];
+    const verdictById = new Map(verdicts.map((v) => [v.id, v]));
+    const kept = [];
+    for (const finding of findings) {
+      const verdict = verdictById.get(finding.id) || {
+        verdict: "uncertain",
+        reason: "No verdict returned by the verification pass.",
+      };
+      if (verdict.verdict === "rejected") {
+        rejected++;
+        continue;
+      }
+      kept.push({ ...finding, check: verdict });
+    }
+    findings = kept;
+  }
 
   const modelDocuments = Array.isArray(parsed.documents) ? parsed.documents : [];
   const documents = corpus.documents.map((doc) => {
@@ -54,7 +113,9 @@ export async function runAudit({ corpus, focus, goal, effort, maxTokens, signal 
     summary: parsed.summary || "",
     documents,
     findings,
+    rejected,
     usage: result.usage,
+    verificationUsage,
     reasoning: result.reasoning,
   };
 }

@@ -12,19 +12,31 @@ A contradiction lives in the *relationship between two passages*. A retrieval pi
 
 Savant reads up to 4M tokens in one request, so Crosscheck hands it every document at once and asks it to compare the corpus globally. That is the core of the tool: the audit is one long-context completion, not a loop over snippets.
 
+## Features
+
+- **One-request audit** over a whole folder (PDF, Word, Markdown, text, CSV, TSV, JSON, XML).
+- **Structured findings** with verbatim evidence quotes, severity, impact and recommendation.
+- **Local quote verification**: every evidence quote is checked against the corpus text and labeled `verified`, `relaxed`, `partial` or `unverified`.
+- **Second-pass verification**: a skeptical reviewer pass re-checks each finding against the sources and drops the ones that do not survive (`--no-verify` to skip).
+- **Streaming progress** while the model reasons.
+- **Self-contained HTML report** plus JSON output.
+- **Global Q&A**: `ask` answers questions over the same corpus with citations.
+- **Local web UI**: drag a corpus path in, watch the audit, open the report.
+- **Evaluation harness** with a planted-contradiction corpus and a chunk-retrieval baseline.
+
 ## How Crosscheck uses SubQ Savant
 
-- Documents are sent as inline `file` content parts (PDF, Word, Markdown, text, CSV, TSV, JSON, XML) in a single `POST https://api.subq.ai/v1/chat/completions` request to `subq-savant-1.4`.
-- The model is asked to return **structured output** (`response_format: json_schema`) with a fixed schema: summary, document inventory, and findings (severity, kind, explanation, verbatim evidence quotes, impact, recommendation, confidence).
-- Reasoning effort is configurable (`low`, `high`, `max`); the whole corpus is compared in one pass at the effort you choose.
-- The `ask` command reuses the same approach for global questions over the corpus, with citations.
+- Documents are sent as inline `file` content parts in a single `POST https://api.subq.ai/v1/chat/completions` request to `subq-savant-1.4`.
+- The model returns **structured output** (`response_format: json_schema`) with a fixed schema: summary, document inventory, and findings (severity, kind, explanation, verbatim evidence, impact, recommendation, confidence).
+- When verification is enabled, a **second request** carries the same corpus plus the findings: the model acts as a skeptical reviewer and returns a verdict (`confirmed`, `rejected`, `uncertain`) per finding.
+- Responses are consumed as a stream so long runs show live progress, and reasoning effort is configurable (`low`, `high`, `max`).
 
 ## Quickstart
 
 Requirements: Node.js 20+ and a SubQ API key from [console.subq.ai](https://console.subq.ai/api-keys).
 
 ```bash
-git clone <your-repo-url> crosscheck
+git clone https://github.com/NakaPlz/contradictions_hunter crosscheck
 cd crosscheck
 npm install
 
@@ -39,7 +51,7 @@ node src/cli.js ask ./my-documents "Which party can terminate for convenience, a
 
 You can also put `SUBQ_API_KEY=...` in a `.env` file at the project root (it is gitignored).
 
-`pdf-parse` is only loaded when you pass `--pdf-text`; the rest of the tool is dependency-free.
+`pdf-parse` is only loaded when needed; everything else is dependency-free Node.
 
 ## Usage
 
@@ -58,6 +70,7 @@ crosscheck ask <corpus-dir> <question...> [options]
 | `--max-tokens <n>` | Cap generated tokens (reasoning included), default 32000 |
 | `--model <id>` | Model ID (default `subq-savant-1.4`) |
 | `--pdf-text` | Extract PDF text locally instead of sending PDFs natively (far fewer tokens for large PDFs) |
+| `--no-verify` | Skip the second verification pass |
 | `--name <text>` | Corpus name shown in the report |
 | `--dry-run` | Build the request and print stats without calling the API |
 
@@ -68,18 +81,48 @@ Example output (the demo corpus, `--pdf-text --effort low`):
 ```
 Corpus: 4 document(s), 725.2 KiB (~185,656 est. tokens)
 Auditing with subq-savant-1.4 (effort: low)...
-Done in 127.1s.
-API: 151,459 prompt tokens, 9,509 completion tokens (7,817 reasoning)
-Findings: 0 critical, 1 high, 1 medium, 3 low
-  [high] F1 - GDPR recital liability for processors is broader than Article 82(2) (78%)
-  [medium] F2 - AI RMF defines 'residual risk' two incompatible ways (96%)
-  ...
+  Verifying findings with a second pass...
+Done in 195.7s.
+API: 151,459 prompt tokens, 13,326 completion tokens (12,185 reasoning)
+Findings: 0 critical, 0 high, 1 medium, 1 low
+  [medium] F1 - "Residual risk" defined two different ways in the AI RMF (90%)
+  [low] F2 - Recital 171's two-year transition period is a day short of the 25 May 2018 application date (60%)
 Report: examples/demo-report.html
 ```
 
+## Web UI
+
+```bash
+npm run ui
+```
+
+Then open http://127.0.0.1:3210, enter a corpus folder, choose effort and run. Reports are written to `./reports/`.
+
+## Evaluation
+
+`eval/` contains a synthetic enterprise deal room (10 documents: MSA, Order Form, DPA, SLA, Security Overview, NDA, SOW, exhibits, pricing schedule, support policy) with **15 planted contradictions** and a ground truth file. Ground-truth quotes are validated verbatim against the corpus on every run.
+
+```bash
+npm run eval               # retrieval baseline only (no API calls)
+npm run eval -- --run      # adds the Crosscheck audit run
+```
+
+Results (`eval/results.md`):
+
+| Method | Both sides surfaced |
+| --- | --- |
+| Crosscheck, whole corpus in one request | **13/15 (87%)** recall, 15 findings, 0 unmatched extras |
+| BM25 chunk retrieval, k=5, one-sided query | 10/15 |
+| BM25 chunk retrieval, k=3, one-sided query | 9/15 |
+| BM25 chunk retrieval, k=5, queries from both sides | 15/15* |
+
+\* The both-sides variant assumes you already know one side of each conflict to build the query - which is exactly what you do not know when looking for unknown contradictions. The one-sided column is the fair retrieval comparison.
+
+Caveats: one run, effort `low`, small corpus (~9k tokens). Recall was measured on first-pass findings (no verification pass) so it is not inflated by the reviewer stage.
+
 ## Demo corpus
 
-`examples/corpus-regulatory/` contains four public documents (about 1.2M tokens) that impose overlapping obligations:
+`examples/corpus-regulatory/` contains four public documents (4.7 MiB of PDFs, about 186k tokens once text is extracted) that impose overlapping obligations:
 
 - [GDPR, Regulation (EU) 2016/679](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
 - [NIST AI Risk Management Framework 1.0](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf)
@@ -91,23 +134,34 @@ GDPR is EU legislation; NIST publications are US government works in the public 
 ## How it works
 
 ```
-corpus.js   walk a folder, read files, optionally extract PDF text, base64-encode
-prompts.js  audit/ask system prompts + JSON schema
-subq.js     SubQ client: chat completions, file parts, structured output, retries
-audit.js    build the request, call Savant, normalize + rank findings
-ask.js      global Q&A over the corpus
-report.js   self-contained HTML report
-cli.js      argument parsing and commands
+src/corpus.js   walk a folder, read files, optionally extract PDF text, keep text for verification
+src/prompts.js  audit, verification and ask prompts + JSON schemas
+src/subq.js     SubQ client: chat completions, file parts, structured output, streaming, retries
+src/audit.js    audit request, second-pass verification, normalize + rank findings
+src/verify.js   local quote verification against the corpus text
+src/ask.js      global Q&A over the corpus
+src/report.js   self-contained HTML report
+src/cli.js      argument parsing and commands
+src/server.js   local web UI (no framework)
+eval/           planted-contradiction corpus, ground truth, BM25 baseline, runner
 ```
 
-Every audit is a single request: the corpus files are attached to one user message, the JSON schema is enforced with structured outputs, and the returned findings are sorted by severity and confidence.
+Flow for `audit`:
+
+1. Load the corpus, base64-encode files, keep extracted text for verification.
+2. One chat completion: corpus + audit instructions + JSON schema.
+3. Normalize findings, verify every quote locally against the corpus.
+4. Unless `--no-verify`: a second chat completion re-checks each finding; rejected ones are dropped.
+5. Render the HTML report and optionally the JSON payload.
 
 ## Limitations
 
 - Inline requests are limited to ~18 MiB of file bytes; larger corpora need the Files API.
+- Very large PDFs sent natively can exhaust the context budget; prefer `--pdf-text` for big corpora.
 - The audit reports conflicts *within the corpus you provide*; it is not legal advice.
-- Findings are model output: verify quotes and severity before acting on them.
+- Findings are model output: the report labels verified quotes, but severity and interpretation still deserve human review.
 - Scanned PDFs without a text layer will not be readable.
+- Long audits at `high`/`max` effort can take several minutes; Savant reasons before answering.
 
 ## License
 

@@ -68,15 +68,25 @@ export async function loadCorpus(dir, { pdfText = false } = {}) {
     let buffer = await readFile(file);
     let name = path.relative(dir, file).split(path.sep).join("/");
     let ext = path.extname(file).toLowerCase();
+    let text = null;
 
-    if (pdfText && ext === ".pdf") {
-      const { PDFParse } = await import("pdf-parse");
-      const parser = new PDFParse({ data: buffer });
-      const result = await parser.getText();
-      await parser.destroy();
-      buffer = Buffer.from(result.text, "utf8");
-      name = `${name}.txt`;
-      ext = ".txt";
+    if (ext === ".pdf") {
+      try {
+        const { PDFParse } = await import("pdf-parse");
+        const parser = new PDFParse({ data: buffer });
+        const result = await parser.getText();
+        await parser.destroy();
+        text = result.text;
+      } catch {
+        text = null;
+      }
+      if (pdfText && text !== null) {
+        buffer = Buffer.from(text, "utf8");
+        name = `${name}.txt`;
+        ext = ".txt";
+      }
+    } else if (!buffer.includes(0)) {
+      text = buffer.toString("utf8");
     }
 
     totalBytes += buffer.length;
@@ -86,6 +96,7 @@ export async function loadCorpus(dir, { pdfText = false } = {}) {
       mimeType: MIME_TYPES[ext],
       bytes: buffer.length,
       base64: buffer.toString("base64"),
+      text,
     });
   }
 

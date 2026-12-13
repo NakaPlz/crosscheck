@@ -8,6 +8,8 @@
   },
   "scripts": {
     "start": "node src/cli.js",
+    "ui": "node src/server.js",
+    "eval": "node eval/run-eval.js",
     "demo": "node src/cli.js audit examples/corpus-regulatory --pdf-text --out examples/demo-report.html --json examples/demo-report.json --effort high"
   },
   "engines": {

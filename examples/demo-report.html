@@ -42,6 +42,13 @@ h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute
 blockquote{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
 blockquote .doc{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
 blockquote .loc{color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
+.vbadge{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-left:8px}
+.v-verified,.v-relaxed{background:#142a22;color:#57d9a3}
+.v-partial{background:#2c2814;color:#f7d154}
+.v-unverified{background:#2a1620;color:#ff5c6c}
+.chk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-left:8px}
+.chk-confirmed{background:#142a22;color:#57d9a3}
+.chk-uncertain{background:#2c2814;color:#f7d154}
 blockquote .q{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;color:#cdd3e2;white-space:pre-wrap}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
 .split h4{margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -67,155 +74,83 @@ footer{margin-top:56px;color:var(--muted);font-size:12.5px;border-top:1px solid 
     <span class="chip">725.2 KiB · ~151,459 prompt tokens</span>
     <span class="chip">model <b>subq-savant-1.4</b></span>
     <span class="chip">effort <b>low</b></span>
-    <span class="chip">7,817 reasoning tokens</span>
+    <span class="chip">second-pass verified</span>
+    
+    <span class="chip">12,185 reasoning tokens</span>
     <span class="chip">2026-12-13</span>
   </div>
 
   <section>
     <h2>Summary</h2>
-    <div class="summary">The corpus contains the GDPR and three NIST risk-management documents, so most apparent differences are scope differences rather than contradictions. The corpus is generally consistent, but there are real internal inconsistencies: the GDPR&#39;s Recital 146 states broader processor liability than Article 82, the AI RMF defines residual risk incompatibly in two places, and several documents contain broken cross-references. The most consequential issue is the GDPR liability ambiguity; the NIST issues are documentation-quality defects.</div>
+    <div class="summary">The corpus is four independent documents: the EU GDPR and three NIST frameworks (AI RMF 1.0, the Generative AI Profile, and the Privacy Framework). They address different domains and are largely consistent with one another; no direct cross-document contradiction was found, and the NIST frameworks restate each other consistently where they overlap. The most substantive issue is internal to the AI RMF, which defines &quot;residual risk&quot; two different ways in two different sections. A minor date inconsistency also exists inside the GDPR between Recital 171&#39;s two-year transition period and the 25 May 2018 application date in Article 99(2).</div>
     <div class="stats">
       <div class="stat critical"><div class="n">0</div><div class="l">Critical</div></div>
-      <div class="stat high"><div class="n">1</div><div class="l">High</div></div>
+      <div class="stat high"><div class="n">0</div><div class="l">High</div></div>
       <div class="stat medium"><div class="n">1</div><div class="l">Medium</div></div>
-      <div class="stat low"><div class="n">3</div><div class="l">Low</div></div>
+      <div class="stat low"><div class="n">1</div><div class="l">Low</div></div>
     </div>
   </section>
 
   <section>
     <h2>Findings</h2>
     
-    <article class="finding sev-high">
-      <div class="fhead">
-        <span class="badge">high</span>
-        <span class="kind">Inconsistent term</span>
-        <span class="conf">F1 · confidence 78%</span>
-      </div>
-      <h3>GDPR recital liability for processors is broader than Article 82(2)</h3>
-      <p>The recital states that any controller or processor involved in the same processing is liable for the entire damage. The operative article limits a processor&#39;s liability to cases where it breached processor-specific obligations or acted outside lawful instructions, and Article 82(4) makes joint entire-damage liability depend on responsibility under paragraphs 2 and 3.</p>
-      <div class="evidence">
-        <blockquote>
-          <div class="doc">gdpr-regulation-2016-679.pdf.txt <span class="loc">· Recital 146</span></div>
-          <p class="q">Where controllers or processors are involved in the same processing, each controller or processor should be held liable for the entire damage.</p>
-        </blockquote>
-<blockquote>
-          <div class="doc">gdpr-regulation-2016-679.pdf.txt <span class="loc">· Article 82(2)</span></div>
-          <p class="q">A processor shall be liable for the damage caused by processing only where it has not complied with obligations of this Regulation specifically directed to processors or where it has acted outside or contrary to lawful instructions of the controller.</p>
-        </blockquote>
-<blockquote>
-          <div class="doc">gdpr-regulation-2016-679.pdf.txt <span class="loc">· Article 82(4)</span></div>
-          <p class="q">Where more than one controller or processor, or both a controller and a processor, are involved in the same processing and where they are, under paragraphs 2 and 3, responsible for any damage caused by processing, each controller or processor shall be held liable for the entire damage in order to ensure effective compensation of the data subject.</p>
-        </blockquote>
-      </div>
-      <div class="split">
-        <div><h4>Impact</h4><p>This affects allocation of damages in multi-party processing disputes.</p></div>
-        <div><h4>Recommendation</h4><p>Treat Article 82 as controlling and revise any internal guidance that repeats the recital&#39;s unqualified rule.</p></div>
-      </div>
-    </article>
-
     <article class="finding sev-medium">
       <div class="fhead">
         <span class="badge">medium</span>
         <span class="kind">Inconsistent term</span>
-        <span class="conf">F2 · confidence 96%</span>
+        <span class="conf">F1 · confidence 90%</span>
+        <span class="chk chk-confirmed">confirmed</span>
       </div>
-      <h3>AI RMF defines &#39;residual risk&#39; two incompatible ways</h3>
-      <p>One passage defines residual risk as what remains after treatment; another defines it as the sum of all unmitigated risks. Those are not the same concept and can lead to different risk documentation.</p>
+      <h3>&quot;Residual risk&quot; defined two different ways in the AI RMF</h3>
+      <p>The same document defines &quot;residual risk&quot; twice, and the two definitions are not the same: the narrative adopts the ISO GUIDE 73 meaning (risk remaining after treatment), while the MANAGE table defines it as the aggregate of all unmitigated risks. A team applying the framework cannot tell whether risks that were treated but not eliminated still count as residual, or whether only untreated risks do.</p>
       <div class="evidence">
         <blockquote>
-          <div class="doc">nist-ai-risk-management-framework.pdf.txt <span class="loc">· Section 1.2.3</span></div>
+          <div class="doc">nist-ai-risk-management-framework.pdf.txt <span class="loc">· Part 1, section 1.2.3 Risk Prioritization (page 8)</span><span class="vbadge v-verified">verified</span></div>
           <p class="q">Residual risk – defined as risk remaining after risk treatment (Source: ISO GUIDE 73) – directly impacts end users or affected individuals and communities.</p>
         </blockquote>
 <blockquote>
-          <div class="doc">nist-ai-risk-management-framework.pdf.txt <span class="loc">· Table 4, MANAGE 1.4</span></div>
-          <p class="q">Negative residual risks (defined as the sum of all unmitigated risks) to both downstream acquirers of AI systems and end users are documented.</p>
+          <div class="doc">nist-ai-risk-management-framework.pdf.txt <span class="loc">· Part 2, Table 4, MANAGE 1.4 (page 32)</span><span class="vbadge v-verified">verified</span></div>
+          <p class="q">MANAGE 1.4: Negative residual risks (defined as the sum of all unmitigated risks) to both downstream acquirers of AI systems and end users are documented.</p>
         </blockquote>
       </div>
       <div class="split">
-        <div><h4>Impact</h4><p>Organizations could document different residual-risk values depending on which definition they follow.</p></div>
-        <div><h4>Recommendation</h4><p>Use the ISO GUIDE 73 definition consistently, or label the MANAGE 1.4 concept as something other than residual risk.</p></div>
+        <div><h4>Impact</h4><p>Affects how organizations document and report residual AI risk, which feeds go/no-go deployment decisions and external communication; inconsistent use could understate or overstate the risk actually remaining.</p></div>
+        <div><h4>Recommendation</h4><p>Use one definition consistently. Prefer the ISO GUIDE 73 definition (risk remaining after treatment) and rewrite MANAGE 1.4 to say &quot;residual risks (risk remaining after treatment)&quot; or clearly distinguish &quot;unmitigated risk&quot; from &quot;residual risk&quot;.</p></div>
       </div>
     </article>
 
     <article class="finding sev-low">
       <div class="fhead">
         <span class="badge">low</span>
-        <span class="kind">Broken cross-reference</span>
-        <span class="conf">F4 · confidence 92%</span>
+        <span class="kind">Numeric mismatch</span>
+        <span class="conf">F2 · confidence 60%</span>
+        <span class="chk chk-confirmed">confirmed</span>
       </div>
-      <h3>Generative AI Profile points to Appendix B for risk tables, but Appendix B is References</h3>
-      <p>The text sends readers to Appendix B for risk-mapping tables, but Appendix B is the References appendix. The mapping to Trustworthy AI Characteristics appears in the risk descriptions, not Appendix B.</p>
+      <h3>Recital 171&#39;s two-year transition period is a day short of the 25 May 2018 application date</h3>
+      <p>Publication was 4 May 2016, so entry into force was 24 May 2016 (Article 99(1)). Recital 171&#39;s &quot;period of two years after&quot; that date ends on 24 May 2018, while Article 99(2) makes the Regulation applicable from 25 May 2018. The transitional period described in the recital is therefore one day shorter than the application date.</p>
       <div class="evidence">
         <blockquote>
-          <div class="doc">nist-genai-profile.pdf.txt <span class="loc">· Section 2, Overview of Risks</span></div>
-          <p class="q">To help streamline risk management efforts, each risk is mapped in Section 3 (as well as in tables in Appendix B) to relevant Trustworthy AI Characteristics identified in the AI RMF.</p>
+          <div class="doc">gdpr-regulation-2016-679.pdf.txt <span class="loc">· Recital 171</span><span class="vbadge v-verified">verified</span></div>
+          <p class="q">Processing already under way on the date of application of this Regulation should be brought into conformity with this Regulation within the period of two years after which this Regulation enters into force.</p>
         </blockquote>
 <blockquote>
-          <div class="doc">nist-genai-profile.pdf.txt <span class="loc">· Table of Contents</span></div>
-          <p class="q">Appendix B. References ................................................................................................................................ 54</p>
+          <div class="doc">gdpr-regulation-2016-679.pdf.txt <span class="loc">· Article 99(1)-(2)</span><span class="vbadge v-verified">verified</span></div>
+          <p class="q">1. This Regulation shall enter into force on the twentieth day following that of its publication in the Official Journal of the European Union. 2. It shall apply from 25 May 2018.</p>
         </blockquote>
       </div>
       <div class="split">
-        <div><h4>Impact</h4><p>Readers will not find the promised mapping tables where the document says they are.</p></div>
-        <div><h4>Recommendation</h4><p>Change the pointer to the actual location of the mapping or add the mapping tables to Appendix B.</p></div>
-      </div>
-    </article>
-
-    <article class="finding sev-low">
-      <div class="fhead">
-        <span class="badge">low</span>
-        <span class="kind">Broken cross-reference</span>
-        <span class="conf">F5 · confidence 85%</span>
-      </div>
-      <h3>Privacy Framework cites &#39;section 2.1&#39; but the document has only section 2.0</h3>
-      <p>The Privacy Framework has a Section 2.0 with unnumbered subsections Core, Profiles, and Implementation Tiers; the TOC shows no Section 2.1. The cross-reference therefore points to a non-existent section number.</p>
-      <div class="evidence">
-        <blockquote>
-          <div class="doc">nist-privacy-framework.pdf.txt <span class="loc">· Appendix A, Note to Users</span></div>
-          <p class="q">As noted in section 2.1, organizations can use the five Privacy Framework Functions—Identify-P, Govern-P, Control-P, Communicate-P, and Protect-P—to manage privacy risks arising from data processing.</p>
-        </blockquote>
-<blockquote>
-          <div class="doc">nist-privacy-framework.pdf.txt <span class="loc">· Table of Contents</span></div>
-          <p class="q">2.0 Privacy Framework Basics .................................................................................................... 6</p>
-        </blockquote>
-      </div>
-      <div class="split">
-        <div><h4>Impact</h4><p>Minor navigation error only.</p></div>
-        <div><h4>Recommendation</h4><p>Update the reference to the relevant subsection title or correct section number.</p></div>
-      </div>
-    </article>
-
-    <article class="finding sev-low">
-      <div class="fhead">
-        <span class="badge">low</span>
-        <span class="kind">Broken cross-reference</span>
-        <span class="conf">F3 · confidence 82%</span>
-      </div>
-      <h3>AI RMF says reliability comes from &#39;the same standard&#39; but cites a different standard</h3>
-      <p>The text says reliability is defined in &#39;the same standard&#39; but cites ISO/IEC TS 5723:2022 for reliability and ISO 9000:2015 for validation, which are different standards.</p>
-      <div class="evidence">
-        <blockquote>
-          <div class="doc">nist-ai-risk-management-framework.pdf.txt <span class="loc">· Section 3.1, Valid and Reliable</span></div>
-          <p class="q">Validation is the “confirmation, through the provision of objective evidence, that the requirements for a specific intended use or application have been fulfilled” (Source: ISO 9000:2015).</p>
-        </blockquote>
-<blockquote>
-          <div class="doc">nist-ai-risk-management-framework.pdf.txt <span class="loc">· Section 3.1, Valid and Reliable</span></div>
-          <p class="q">Reliability is defined in the same standard as the “ability of an item to perform as required, without failure, for a given time interval, under given conditions” (Source: ISO/IEC TS 5723:2022).</p>
-        </blockquote>
-      </div>
-      <div class="split">
-        <div><h4>Impact</h4><p>Minor citation confusion for readers tracing definitions.</p></div>
-        <div><h4>Recommendation</h4><p>Correct the &#39;same standard&#39; wording or the source citation.</p></div>
+        <div><h4>Impact</h4><p>Minor: entities relying on the recital&#39;s two-year window could treat 24 May 2018 as the deadline, one day before the Regulation formally applies. It does not create a real compliance burden, but it is an internal date inconsistency in the operative text.</p></div>
+        <div><h4>Recommendation</h4><p>No action needed in practice; if citing the transition period, refer to Article 99(2) and the 25 May 2018 application date rather than the recital&#39;s two-year formulation.</p></div>
       </div>
     </article>
   </section>
 
   <section>
     <h2>Corpus</h2>
-    <div class="docs"><div class="docrow"><span class="name">gdpr-regulation-2016-679.pdf.txt</span><span class="role">EU data protection regulation</span><span class="size">349.7 KiB</span></div>
-<div class="docrow"><span class="name">nist-ai-risk-management-framework.pdf.txt</span><span class="role">US AI risk management framework</span><span class="size">105.2 KiB</span></div>
-<div class="docrow"><span class="name">nist-genai-profile.pdf.txt</span><span class="role">NIST Generative AI profile</span><span class="size">156.1 KiB</span></div>
-<div class="docrow"><span class="name">nist-privacy-framework.pdf.txt</span><span class="role">US privacy risk framework</span><span class="size">114.2 KiB</span></div></div>
+    <div class="docs"><div class="docrow"><span class="name">gdpr-regulation-2016-679.pdf.txt</span><span class="role">EU data-protection regulation (binding law)</span><span class="size">349.7 KiB</span></div>
+<div class="docrow"><span class="name">nist-ai-risk-management-framework.pdf.txt</span><span class="role">NIST AI RMF 1.0 (voluntary framework)</span><span class="size">105.2 KiB</span></div>
+<div class="docrow"><span class="name">nist-genai-profile.pdf.txt</span><span class="role">NIST Generative AI Profile (cross-sectoral AI RMF profile)</span><span class="size">156.1 KiB</span></div>
+<div class="docrow"><span class="name">nist-privacy-framework.pdf.txt</span><span class="role">NIST Privacy Framework 1.0 (voluntary framework)</span><span class="size">114.2 KiB</span></div></div>
   </section>
 
   <footer>Generated by Crosscheck · powered by SubQ Savant (subq-savant-1.4) · one request, whole corpus, no retrieval.</footer>

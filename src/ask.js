@@ -10,8 +10,16 @@ export function prepareAsk({ corpus, question, effort = "high", maxTokens }) {
   return { system: ASK_SYSTEM, parts, effort, maxTokens };
 }
 
-export async function runAsk({ corpus, question, effort, maxTokens, signal }) {
+export async function runAsk({
+  corpus,
+  question,
+  effort,
+  maxTokens,
+  signal,
+  stream = false,
+  onProgress,
+}) {
   const request = prepareAsk({ corpus, question, effort, maxTokens });
-  const result = await chat({ ...request, signal });
+  const result = await chat({ ...request, signal, stream, onProgress });
   return { answer: result.content, usage: result.usage, reasoning: result.reasoning };
 }
