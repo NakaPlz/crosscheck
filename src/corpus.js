@@ -109,6 +109,25 @@ export async function loadCorpus(dir, { pdfText = false } = {}) {
   return { documents, skipped, totalBytes };
 }
 
+export async function listCorpusFiles(dir) {
+  const info = await stat(dir).catch(() => null);
+  if (!info || !info.isDirectory()) {
+    throw new Error(`Corpus directory not found: ${dir}`);
+  }
+  const files = [];
+  const skipped = [];
+  await walk(dir, dir, files, skipped);
+  const entries = [];
+  for (const file of files.sort()) {
+    const fileInfo = await stat(file);
+    entries.push({
+      name: path.relative(dir, file).split(path.sep).join("/"),
+      bytes: fileInfo.size,
+    });
+  }
+  return { files: entries, skipped };
+}
+
 export function documentToPart(doc) {
   return {
     type: "file",

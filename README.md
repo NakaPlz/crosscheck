@@ -100,7 +100,7 @@ Report: examples/demo-report.html
 npm run ui
 ```
 
-Then open http://127.0.0.1:3210, enter a corpus folder, choose effort and run. Reports are written to `./reports/`.
+Then open http://127.0.0.1:3210. You can drag & drop files (or pick them), or load a folder from disk and inspect the files it contains, then choose effort/lens and run. Uploaded files are kept under `.cache/uploads/`, reports under `./reports/`.
 
 ## Evaluation
 
